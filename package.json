@@ -2,24 +2,28 @@
 	"name": "rotten-potatoes",
 	"version": "1.1.0",
 	"description": "Backend Web Project",
-	"main": "source/app.mjs",
+	"license": "MIT",
+	"homepage": "https://github.com/noltron000/rotten-potatoes#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/noltron000/rotten-potatoes.git"
+	},
+	"bugs": {
+		"url": "https://github.com/noltron000/rotten-potatoes/issues"
+	},
+	"author": {
+		"name": "Nolan Kovacik",
+		"email": "noltron000@gmail.com",
+		"url": "https://nebuloid.dev/"
+	},
 	"type": "module",
+	"main": "source/app.mjs",
 	"scripts": {
 		"build": "sass public/scss:public/css",
 		"start": "npm run build && node source/app.mjs",
 		"dev": "cross-env NODE_ENV=development concurrently --kill-others \"sass --watch public/scss:public/css\" \"nodemon --watch source --watch views source/app.mjs\"",
 		"test": "node --test test/api-classes.test.mjs test/cloudflare-worker.test.mjs"
 	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/noltron000/rotten-potatoes.git"
-	},
-	"author": "noltron000",
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/noltron000/rotten-potatoes/issues"
-	},
-	"homepage": "https://github.com/noltron000/rotten-potatoes#readme",
 	"dependencies": {
 		"dotenv": "^18.0.9",
 		"express": "^4.22.3",
