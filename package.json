@@ -15,7 +15,7 @@
 		"url": "git+https://github.com/noltron000/rotten-potatoes.git"
 	},
 	"author": "noltron000",
-	"license": "ISC",
+	"license": "MIT",
 	"bugs": {
 		"url": "https://github.com/noltron000/rotten-potatoes/issues"
 	},
