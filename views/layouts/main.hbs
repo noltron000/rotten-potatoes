@@ -40,7 +40,7 @@
 		{{#if devMode}}
 		<script>
 			const developmentEvents = new EventSource('{{url '/__dev/reload'}}')
-			developmentEvents.onmessage = () => window.location.reload()
+			developmentEvents.onmessage = ( ) => window.location.reload( )
 		</script>
 		{{/if}}
 	</body>

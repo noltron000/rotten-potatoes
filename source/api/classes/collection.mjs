@@ -7,9 +7,9 @@ import {mergeUndefined} from '../helpers/merge-undefined.mjs'
 
 class Collection {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -26,7 +26,7 @@ class Collection {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		this.ids ??= { }
 		// this.ids.api ??= null
 
@@ -40,13 +40,7 @@ class Collection {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		collection,
-		backdrops,
-		posters,
-	}) {
-
+	assignData({config, collection, backdrops, posters}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -54,7 +48,6 @@ class Collection {
 
 		//+ ADD COLLECTION DATA +//
 		if (collection != undefined) {
-
 			// Set external references.
 			if (collection.id !== undefined) {
 				this.ids.api = collection.id
@@ -110,31 +103,31 @@ class Collection {
 		this.assignDefaults( )
 	}
 
-	toJSON ( ) {
+	toJSON( ) {
 		return this
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			collection: this,
 			config: this.#config,
 		}
 	}
 
-	static matches (item01, item02) {
+	static matches(item01, item02) {
 		if (!(item01 instanceof Collection && item02 instanceof Collection)) {
 			return false
 		}
 
-		return item01.ids.api != null
-			&& item01.ids.api !== ''
-			&& item01.ids.api === item02.ids.api
+		return (
+			item01.ids.api != null && item01.ids.api !== '' && item01.ids.api === item02.ids.api
+		)
 	}
 
-	static combine (item01, item02) {
+	static combine(item01, item02) {
 		assertMatching(Collection, item01, item02)
 
-		const combined = mergeUndefined(new Collection(), item01, item02)
+		const combined = mergeUndefined(new Collection( ), item01, item02)
 		combined.posters = List.combine(Poster, item01.posters, item02.posters)
 		combined.backdrops = List.combine(Backdrop, item01.backdrops, item02.backdrops)
 		combined.parts = List.combine(Movie, item01.parts, item02.parts)
@@ -144,8 +137,7 @@ class Collection {
 
 export {Collection}
 
-
-		// "id": 729322,
-		// "name": "Gabriel's Inferno Collection",
-		// "poster_path": "/LdSn17U6ybhtPJT3S6fTNRni5Y.jpg",
-		// "backdrop_path": "/hXF55codODfnzTZDExbUbfFmA9y.jpg"
+// "id": 729322,
+// "name": "Gabriel's Inferno Collection",
+// "poster_path": "/LdSn17U6ybhtPJT3S6fTNRni5Y.jpg",
+// "backdrop_path": "/hXF55codODfnzTZDExbUbfFmA9y.jpg"

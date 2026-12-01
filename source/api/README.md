@@ -1,15 +1,15 @@
 # Classy MovieDB API Wrapper
 ## Classes
 ### Generic Class Methods
-| Method Tags                       | Method Name &amp; Params |
-|:---------------------------------:|:------------------------ |
+|            Method Tags            | Method Name &amp; Params |
+| :-------------------------------: | :----------------------- |
 |                                   | `constructor({data})`    |
 |                                   | `assignData({data})`     |
 |                                   | `toJSON( )`              |
-| <kbd>STATIC</kbd>                 | `parseFromAPI({data})`   |
-| <kbd>STATIC</kbd>                 | `parseFromDB({data})`    |
-| <kbd>STATIC</kbd>                 | `matches(...instances)`  |
-| <kbd>STATIC</kbd>                 | `combine(...instances)`  |
+|         <kbd>STATIC</kbd>         | `parseFromAPI({data})`   |
+|         <kbd>STATIC</kbd>         | `parseFromDB({data})`    |
+|         <kbd>STATIC</kbd>         | `matches(...instances)`  |
+|         <kbd>STATIC</kbd>         | `combine(...instances)`  |
 | <kbd>PRIVATE</kbd> <kbd>GET</kbd> | `sharedMetadata( )`      |
 
 #### `constructor(data)`

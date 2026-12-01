@@ -2,9 +2,9 @@ import {Config} from './config.mjs'
 
 class Comment {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -21,7 +21,7 @@ class Comment {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		this._id ??= undefined
 		this.content ??= undefined
 		this.api_review_id ??= undefined
@@ -29,11 +29,7 @@ class Comment {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		comment,
-	}) {
-
+	assignData({config, comment}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -58,7 +54,7 @@ class Comment {
 		this.assignDefaults( )
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			comment: this,
 			config: this.#config,

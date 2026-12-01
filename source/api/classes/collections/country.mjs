@@ -5,26 +5,24 @@ import {cleanseIsoCode} from '../../helpers/conversions.mjs'
 import {assertMatching} from '../../helpers/assert-matching.mjs'
 
 // ⚠️ [TODO] REMOVE TEMPORARY DEV CODE
-const eject = (instance) => (JSON.parse(JSON.stringify(instance)))
+const eject = (instance) => JSON.parse(JSON.stringify(instance))
 class List extends Array { }
-
 
 class Country {
 	/* STEP 1: INITIALIZE CLASS ATTRIBUTE STRUCTURE */
 	// Static config info (ℹ️ must be initialized by app)
-	static config = undefined
+	static 'config' = undefined
 
 	// Universal country code
 	'iso3166-1' = undefined
 
 	// Country name in english
-	name = undefined
-
+	'name' = undefined
 
 	/* STEP 2: APPLY NEW INSTANCE CONSTRUCTION */
-	constructor (data = { }) {
-		let self = this   // allow the forgetting of "this"
-		data = {...data}  // dont mutate input data
+	'constructor'(data = { }) {
+		let self = this // allow the forgetting of "this"
+		data = {...data} // dont mutate input data
 
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
@@ -38,21 +36,18 @@ class Country {
 		// 	or another class instance obtained from the data.
 		self.assignData(data)
 
-		return self  // override the returning of "this"
+		return self // override the returning of "this"
 	}
 
-
 	/* STEP 3: CLEAN AND ASSIGN DATA INPUT TO THE INSTANCE */
-	assignData ({country}) {
+	'assignData'({country}) {
 		//+ CLEAN THE COUNTRY DATA +//
 		if (country == null) {
 			return
-		}
-		else if (country.ids == null) {
-			({country} = Country.parseFromAPI({country}))
-		}
-		else {
-			({country} = Country.parseFromDB({country}))
+		} else if (country.ids == null) {
+			;({country} = Country.parseFromAPI({country}))
+		} else {
+			;({country} = Country.parseFromDB({country}))
 		}
 
 		//+ ASSIGN THE COUNTRY DATA +//
@@ -60,31 +55,25 @@ class Country {
 		this.name = country.name
 	}
 
-
-	toJSON ( ) {
+	'toJSON'( ) {
 		return this
 	}
 
-
-	static parseFromAPI ({country}) {
-		const newCountry = eject(new Country())
+	static 'parseFromAPI'({country}) {
+		const newCountry = eject(new Country( ))
 		newCountry['iso3166-1'] = cleanseIsoCode(country.iso_3166_1)
 		newCountry.name = country.name
 		return {country: newCountry}
 	}
 
-
-	static parseFromDB ({country}) {
+	static 'parseFromDB'({country}) {
 		return {country}
 	}
 
-
-	static matches (...instances) {
+	static 'matches'(...instances) {
 		if (instances.length === 1) return true
 		if (instances.length === 0) return false
-		if (instances.some((instance) => !(
-			instance instanceof Country
-		))) return false
+		if (instances.some((instance) => !(instance instanceof Country))) return false
 
 		const attributes = ['iso3166-1', 'name']
 		let hasMatchingAttribute = false
@@ -108,10 +97,10 @@ class Country {
 		return hasMatchingAttribute
 	}
 
-	static combine (...instances) {
+	static 'combine'(...instances) {
 		assertMatching(Country, ...instances)
 
-		const combined = new Country()
+		const combined = new Country( )
 		for (const instance of instances) {
 			if (combined['iso3166-1'] === undefined) {
 				combined['iso3166-1'] = instance['iso3166-1']
@@ -123,7 +112,6 @@ class Country {
 
 		return combined
 	}
-
 }
 
 export {Country}

@@ -31,7 +31,7 @@ const controller = (app) => {
 	app.get('/comments/:id/flash', async (req, res) => {
 		try {
 			let comment
-			const apiComment = Comment.findById(req.params.id).lean()
+			const apiComment = Comment.findById(req.params.id).lean( )
 			comment = await apiComment
 			if (!comment) {
 				res.status(404).send({err: 'Comment not found'})
@@ -40,14 +40,11 @@ const controller = (app) => {
 
 			// Send the markup to the frontend javascript.
 			res.render('partials/comment-card', {layout: false, comment})
-		}
-
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
 	})
-
 
 	/*********************************************************
 		== SHOW EDIT COMMENT FORM ==
@@ -56,7 +53,6 @@ const controller = (app) => {
 			displayed amongst their associated reviews.
 	*********************************************************/
 	// The edit form is displayed within the comment card.
-
 
 	/*********************************************************
 		== SUBMIT A CREATED COMMENT ==
@@ -70,25 +66,20 @@ const controller = (app) => {
 			if (req.get('accept')?.includes('text/html')) {
 				if (comment.api_review_id) {
 					res.redirect(`${req.baseUrl}/reviews/${comment.api_review_id}?source=api`)
-				}
-				else if (comment.db_review_id) {
+				} else if (comment.db_review_id) {
 					res.redirect(`${req.baseUrl}/reviews/${comment.db_review_id}?source=db`)
-				}
-				else {
+				} else {
 					res.status(400).send({err: 'Comment must be associated with a review'})
 				}
 				return
 			}
 
 			res.status(200).send({commentId: comment._id})
-		}
-
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
 	})
-
 
 	/*********************************************************
 		== SUBMIT AN UPDATED COMMENT ==
@@ -109,21 +100,16 @@ const controller = (app) => {
 
 			if (comment.api_review_id) {
 				res.redirect(`${req.baseUrl}/reviews/${comment.api_review_id}?source=api`)
-			}
-			else if (comment.db_review_id) {
+			} else if (comment.db_review_id) {
 				res.redirect(`${req.baseUrl}/reviews/${comment.db_review_id}?source=db`)
+			} else {
+				res.status(204).end( )
 			}
-			else {
-				res.status(204).end()
-			}
-		}
-
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
 	})
-
 
 	/*********************************************************
 		== SUBMIT A COMMENT DELETION ==
@@ -141,21 +127,16 @@ const controller = (app) => {
 
 			if (comment.api_review_id) {
 				res.redirect(`${req.baseUrl}/reviews/${comment.api_review_id}?source=api`)
-			}
-			else if (comment.db_review_id) {
+			} else if (comment.db_review_id) {
 				res.redirect(`${req.baseUrl}/reviews/${comment.db_review_id}?source=db`)
+			} else {
+				res.status(204).end( )
 			}
-			else {
-				res.status(204).end()
-			}
-		}
-
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
 	})
 }
-
 
 export default controller

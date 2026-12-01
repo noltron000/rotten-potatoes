@@ -29,8 +29,7 @@ const pageButtonClick = async (event) => {
 		buttons.forEach((button) => {
 			if (button === target) {
 				button.disabled = true
-			}
-			else {
+			} else {
 				button.disabled = false
 			}
 		})
@@ -39,8 +38,7 @@ const pageButtonClick = async (event) => {
 		if (!(index in reviewPages)) {
 			if (index == 0) {
 				reviewPages[index] = await fetchReviews('db')
-			}
-			else {
+			} else {
 				reviewPages[index] = await fetchReviews('api', index)
 			}
 		}
@@ -51,8 +49,8 @@ const pageButtonClick = async (event) => {
 		// convert response string into html, and cast aside the useless <html> and <body>.
 		const parser = new DOMParser( )
 		const newReviewsList = parser
-		.parseFromString(reviewPages[index], 'text/html')
-		.body.getElementsByTagName('ul')[0]
+			.parseFromString(reviewPages[index], 'text/html')
+			.body.getElementsByTagName('ul')[0]
 
 		navElement.replaceChild(newReviewsList, reviewsList)
 	}
@@ -72,49 +70,58 @@ const loadMovieDetailsClick = async (event) => {
 
 	const willExpand = button.getAttribute('aria-expanded') !== 'true'
 	if (willExpand) {
-		document.querySelectorAll('[data-load-movie-details][aria-expanded="true"]').forEach((openButton) => {
-			if (openButton === button) {
-				return
-			}
+		document
+			.querySelectorAll('[data-load-movie-details][aria-expanded="true"]')
+			.forEach((openButton) => {
+				if (openButton === button) {
+					return
+				}
 
-			const openMovie = openButton.closest('.movie')
-			openMovie?.querySelectorAll('.movie-details, .movie-trailer').forEach((element) => {
-				element.hidden = true
+				const openMovie = openButton.closest('.movie')
+				openMovie
+					?.querySelectorAll('.movie-details, .movie-trailer')
+					.forEach((element) => {
+						element.hidden = true
+					})
+				openMovie?.closest('li')?.classList.remove('is-expanded')
+				openButton.setAttribute('aria-expanded', 'false')
+				openButton.textContent = 'Load Movie Details'
 			})
-			openMovie?.closest('li')?.classList.remove('is-expanded')
-			openButton.setAttribute('aria-expanded', 'false')
-			openButton.textContent = 'Load Movie Details'
-		})
 	}
 
 	if (willExpand && !movie.dataset.detailsLoaded) {
 		button.disabled = true
 		button.textContent = 'Loading Movie Details...'
 		try {
-			const response = await fetch(appUrl(`/movies/${movie.dataset.movieId}?fragment=details`))
+			const response = await fetch(
+				appUrl(`/movies/${movie.dataset.movieId}?fragment=details`),
+			)
 			if (!response.ok) {
 				throw new Error(`Movie details request failed (${response.status})`)
 			}
 
-			const markup = await response.text()
-			const parser = new DOMParser()
-			const loadedMovie = parser.parseFromString(markup, 'text/html').querySelector('.movie')
+			const markup = await response.text( )
+			const parser = new DOMParser( )
+			const loadedMovie = parser
+				.parseFromString(markup, 'text/html')
+				.querySelector('.movie')
 			if (!loadedMovie) {
 				throw new Error('Movie details response did not contain a movie card')
 			}
 
-			loadedMovie.querySelectorAll('.movie-details, .movie-trailer').forEach((element) => {
-				element.hidden = false
-			})
-			movie.querySelector('.movie-details')?.replaceWith(
-				loadedMovie.querySelector('.movie-details')
-			)
-			movie.querySelector('.movie-trailer')?.replaceWith(
-				loadedMovie.querySelector('.movie-trailer')
-			)
+			loadedMovie
+				.querySelectorAll('.movie-details, .movie-trailer')
+				.forEach((element) => {
+					element.hidden = false
+				})
+			movie
+				.querySelector('.movie-details')
+				?.replaceWith(loadedMovie.querySelector('.movie-details'))
+			movie
+				.querySelector('.movie-trailer')
+				?.replaceWith(loadedMovie.querySelector('.movie-trailer'))
 			movie.dataset.detailsLoaded = 'true'
-		}
-		catch (error) {
+		} catch (error) {
 			console.error(error)
 			button.textContent = 'Load Movie Details'
 			button.disabled = false
@@ -168,16 +175,15 @@ const commentEditClick = (event) => {
 		form.hidden = false
 		actions.hidden = false
 		toggle.setAttribute('aria-expanded', 'true')
-		form.querySelector('textarea').focus()
-	}
-	else {
-		form.reset()
+		form.querySelector('textarea').focus( )
+	} else {
+		form.reset( )
 		content.hidden = false
 		toggle.hidden = false
 		form.hidden = true
 		actions.hidden = true
 		toggle.setAttribute('aria-expanded', 'false')
-		toggle.focus()
+		toggle.focus( )
 	}
 
 	return true
@@ -205,7 +211,8 @@ const showMediaPage = (gallery, pageIndex) => {
 		return
 	}
 
-	const isWideAssetGallery = gallery.querySelector('.backdrop-gallery-grid, .video-gallery-grid') !== null
+	const isWideAssetGallery =
+		gallery.querySelector('.backdrop-gallery-grid, .video-gallery-grid') !== null
 	const pageSize = isWideAssetGallery ? 4 : 6
 	const totalPages = Math.ceil(items.length / pageSize)
 	const currentPage = Math.max(0, Math.min(pageIndex, totalPages - 1))
@@ -236,7 +243,7 @@ const showMediaPage = (gallery, pageIndex) => {
 	}
 }
 
-const initializeMediaGalleries = () => {
+const initializeMediaGalleries = ( ) => {
 	document.querySelectorAll('[data-media-gallery]').forEach((gallery) => {
 		showMediaPage(gallery, 0)
 	})
@@ -246,19 +253,24 @@ const initializeMediaGalleries = () => {
 const fetchReviews = async (source, index) => {
 	// Use fetch to initialize a post request, and send it.
 	const options = {
-		'method': 'GET',
-		'headers': {
+		method: 'GET',
+		headers: {
 			// Expect to send a URL-Encoded payload content.
 			'Content-Type': 'application/x-www-form-urlencoded',
-		}
+		},
 	}
 
 	let response
 	if (source === 'db') {
-		response = await fetch(appUrl(`/reviews?movieId=${movieId}&source=${source}&fragment=true`), options)
-	}
-	else {
-		response = await fetch(appUrl(`/reviews?movieId=${movieId}&source=${source}&page=${index}&fragment=true`), options)
+		response = await fetch(
+			appUrl(`/reviews?movieId=${movieId}&source=${source}&fragment=true`),
+			options,
+		)
+	} else {
+		response = await fetch(
+			appUrl(`/reviews?movieId=${movieId}&source=${source}&page=${index}&fragment=true`),
+			options,
+		)
 	}
 	const blob = await response.blob( )
 	const markup = await blob.text( )
@@ -277,13 +289,15 @@ const main = ( ) => {
 	if (movie) {
 		movieId = movie.dataset.movieId
 	}
-	initializeMediaGalleries()
+	initializeMediaGalleries( )
 	document.body.addEventListener('click', async (event) => {
 		// sequentially awaiting seems slow at first,
 		// 	but only successful results don't resolve immediately.
 		for (let isValidListener of clickEventListeners) {
 			const result = await isValidListener(event)
-			if (result) {break}
+			if (result) {
+				break
+			}
 		}
 	})
 }

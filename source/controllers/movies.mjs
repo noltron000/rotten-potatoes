@@ -38,16 +38,14 @@ const controller = (app) => {
 			if (sortBy === 'popular') {
 				apiMovies = moviedb.moviePopular(parameters)
 				title = 'Popular Movies'
-			}
-			else if (sortBy === 'top-rated') {
+			} else if (sortBy === 'top-rated') {
 				apiMovies = moviedb.movieTopRated(parameters)
 				title = 'Top Rated Movies'
-			}
-			else if (sortBy === 'upcoming') {
+			} else if (sortBy === 'upcoming') {
 				apiMovies = moviedb.upcomingMovies(parameters)
 				title = 'Upcoming Movies'
-			}
-			else { // if (sortBy === 'now-playing') {
+			} else {
+				// if (sortBy === 'now-playing') {
 				apiMovies = moviedb.movieNowPlaying(parameters)
 				title = 'Movies Playing Now'
 			}
@@ -65,16 +63,17 @@ const controller = (app) => {
 			}
 
 			apiMovies = apiMovies.results.map((apiMovie) => {
-				return eject(new Movie({
-					config: apiConfig,
-					movie: apiMovie,
-				}))
+				return eject(
+					new Movie({
+						config: apiConfig,
+						movie: apiMovie,
+					}),
+				)
 			})
 
 			// 📤️ send the data to the frontend.
 			res.render('movies-index', {movies: apiMovies, pagination, title})
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -95,7 +94,7 @@ const controller = (app) => {
 			let apiReviews = moviedb.movieReviews({id, language})
 			let apiImages = moviedb.movieImages({id, language})
 			let apiVideos = moviedb.movieVideos({id, language})
-			let dbReviews = ReviewModel.find({api_movie_id: id}).lean()
+			let dbReviews = ReviewModel.find({api_movie_id: id}).lean( )
 
 			// ⏱️ await fetched resources.
 			apiConfig = await apiConfig
@@ -132,17 +131,14 @@ const controller = (app) => {
 					movie: apiMovie,
 					reviewPagination,
 				})
-			}
-			else {
+			} else {
 				res.render('movies-show', {movie: apiMovie, reviewPagination})
 			}
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
 	})
 }
-
 
 export default controller

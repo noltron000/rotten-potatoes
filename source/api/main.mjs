@@ -4,14 +4,7 @@ import {Company} from './classes/company.mjs'
 import {Config} from './classes/config.mjs'
 import {Country} from './classes/collections/country.mjs'
 import {Genre} from './classes/collections/genre.mjs'
-import {
-	Image,
-	Backdrop,
-	Poster,
-	Avatar,
-	Logo,
-	Still,
-} from './classes/image.mjs'
+import {Image, Backdrop, Poster, Avatar, Logo, Still} from './classes/image.mjs'
 import {Language} from './classes/language.mjs'
 import {List} from './classes/list.mjs'
 import {Movie} from './classes/movie.mjs'
