@@ -54,12 +54,14 @@ test('builds YouTube video and thumbnail URLs', ( ) => {
 test('maps TMDB movie video results to Video instances', ( ) => {
 	const movie = new Movie({
 		videos: {
-			results: [{
-				id: 'video-id',
-				key: 'trailer-key',
-				site: 'YouTube',
-				type: 'Trailer',
-			}],
+			results: [
+				{
+					id: 'video-id',
+					key: 'trailer-key',
+					site: 'YouTube',
+					type: 'Trailer',
+				},
+			],
 		},
 	})
 
@@ -81,10 +83,10 @@ test('matches movies only when known identifiers agree', ( ) => {
 })
 
 test('matches API entities only when known identifiers agree', ( ) => {
-	const collection = (id) => new Collection({collection: id === undefined ? {} : {id}})
-	const company = (id) => new Company({company: id === undefined ? {} : {id}})
-	const review = (id) => new Review({review: id === undefined ? {} : {id}})
-	const video = (id) => new Video({video: id === undefined ? {} : {id}})
+	const collection = (id) => new Collection({collection: id === undefined ? { } : {id}})
+	const company = (id) => new Company({company: id === undefined ? { } : {id}})
+	const review = (id) => new Review({review: id === undefined ? { } : {id}})
+	const video = (id) => new Video({video: id === undefined ? { } : {id}})
 
 	for (const [ItemType, create] of [
 		[Collection, collection],
@@ -92,7 +94,7 @@ test('matches API entities only when known identifiers agree', ( ) => {
 		[Review, review],
 		[Video, video],
 	]) {
-		assert.equal(ItemType.matches(create(), create()), false)
+		assert.equal(ItemType.matches(create( ), create( )), false)
 		assert.equal(ItemType.matches(create(42), create(42)), true)
 		assert.equal(ItemType.matches(create(42), create(43)), false)
 	}
@@ -103,7 +105,12 @@ test('combines collections by filling only undefined fields', ( ) => {
 		collection: {id: 42, overview: null, poster_path: '/first.jpg'},
 	})
 	const second = new Collection({
-		collection: {id: 42, name: 'Collection', overview: 'Description', poster_path: '/second.jpg'},
+		collection: {
+			id: 42,
+			name: 'Collection',
+			overview: 'Description',
+			poster_path: '/second.jpg',
+		},
 	})
 
 	const combined = Collection.combine(first, second)
@@ -114,7 +121,7 @@ test('combines collections by filling only undefined fields', ( ) => {
 	assert.equal(combined.posters.length, 1)
 	assert.equal(first.name, undefined)
 	assert.throws(
-		() => Collection.combine(first, new Collection({collection: {id: 43}})),
+		( ) => Collection.combine(first, new Collection({collection: {id: 43}})),
 		/Cannot combine non-matching Collection instances/,
 	)
 })
@@ -124,7 +131,12 @@ test('combines companies and fills missing nested image data', ( ) => {
 		company: {id: 42, homepage: null, logo_path: '/logo.jpg'},
 	})
 	const second = new Company({
-		company: {id: 42, name: 'Company', homepage: 'https://example.test', logo_path: '/logo.jpg'},
+		company: {
+			id: 42,
+			name: 'Company',
+			homepage: 'https://example.test',
+			logo_path: '/logo.jpg',
+		},
 	})
 	first.logo.originalWidth = null
 	second.logo.originalWidth = 100
@@ -170,16 +182,27 @@ test('combines matching languages by filling undefined names', ( ) => {
 	assert.equal(Language.combine(first, second).name, 'English')
 	assert.equal(first.name, undefined)
 	assert.throws(
-		() => Language.combine(first, new Language({
-			language: {iso_639_1: 'fr', name: 'French'},
-		})),
+		( ) =>
+			Language.combine(
+				first,
+				new Language({
+					language: {iso_639_1: 'fr', name: 'French'},
+				}),
+			),
 		/Cannot combine non-matching Language instances/,
 	)
 })
 
 test('combines matching movies and their nested lists', ( ) => {
 	const first = new Movie({movie: {id: 42, overview: null, backdrop_path: '/first.jpg'}})
-	const second = new Movie({movie: {id: 42, title: 'Movie', overview: 'Description', backdrop_path: '/second.jpg'}})
+	const second = new Movie({
+		movie: {
+			id: 42,
+			title: 'Movie',
+			overview: 'Description',
+			backdrop_path: '/second.jpg',
+		},
+	})
 
 	const combined = Movie.combine(first, second)
 
@@ -240,46 +263,45 @@ test('combines matching videos by filling only undefined fields', ( ) => {
 
 test('combine methods throw when their inputs do not match', ( ) => {
 	const failures = [
-		() => Collection.combine(
-			new Collection({collection: {id: 1}}),
-			new Collection({collection: {id: 2}}),
-		),
-		() => Company.combine(
-			new Company({company: {id: 1}}),
-			new Company({company: {id: 2}}),
-		),
-		() => Poster.combine(
-			new Poster({poster: {file_path: '/first.jpg'}}),
-			new Poster({poster: {file_path: '/second.jpg'}}),
-		),
-		() => Language.combine(
-			new Language({language: {iso_639_1: 'en'}}),
-			new Language({language: {iso_639_1: 'fr'}}),
-		),
-		() => Movie.combine(
-			new Movie({movie: {id: 1}}),
-			new Movie({movie: {id: 2}}),
-		),
-		() => Release.combine(
-			new Release({release: {release_date: '2024-01-01'}}),
-			new Release({release: {release_date: '2025-01-01'}}),
-		),
-		() => Review.combine(
-			new Review({review: {id: 'first'}}),
-			new Review({review: {id: 'second'}}),
-		),
-		() => Video.combine(
-			new Video({video: {id: 'first'}}),
-			new Video({video: {id: 'second'}}),
-		),
-		() => Country.combine(
-			new Country({country: {iso_3166_1: 'US'}}),
-			new Country({country: {iso_3166_1: 'CA'}}),
-		),
-		() => Genre.combine(
-			new Genre({genre: {id: 1}}),
-			new Genre({genre: {id: 2}}),
-		),
+		( ) =>
+			Collection.combine(
+				new Collection({collection: {id: 1}}),
+				new Collection({collection: {id: 2}}),
+			),
+		( ) =>
+			Company.combine(new Company({company: {id: 1}}), new Company({company: {id: 2}})),
+		( ) =>
+			Poster.combine(
+				new Poster({poster: {file_path: '/first.jpg'}}),
+				new Poster({poster: {file_path: '/second.jpg'}}),
+			),
+		( ) =>
+			Language.combine(
+				new Language({language: {iso_639_1: 'en'}}),
+				new Language({language: {iso_639_1: 'fr'}}),
+			),
+		( ) => Movie.combine(new Movie({movie: {id: 1}}), new Movie({movie: {id: 2}})),
+		( ) =>
+			Release.combine(
+				new Release({release: {release_date: '2024-01-01'}}),
+				new Release({release: {release_date: '2025-01-01'}}),
+			),
+		( ) =>
+			Review.combine(
+				new Review({review: {id: 'first'}}),
+				new Review({review: {id: 'second'}}),
+			),
+		( ) =>
+			Video.combine(
+				new Video({video: {id: 'first'}}),
+				new Video({video: {id: 'second'}}),
+			),
+		( ) =>
+			Country.combine(
+				new Country({country: {iso_3166_1: 'US'}}),
+				new Country({country: {iso_3166_1: 'CA'}}),
+			),
+		( ) => Genre.combine(new Genre({genre: {id: 1}}), new Genre({genre: {id: 2}})),
 	]
 
 	for (const combine of failures) {
@@ -298,10 +320,10 @@ test('combines matching genres and rejects conflicting genres', ( ) => {
 	assert.equal(combined.ids.TMDb, 18)
 	assert.equal(combined.name, 'Drama')
 	assert.throws(
-		() => Genre.combine(first, conflicting),
+		( ) => Genre.combine(first, conflicting),
 		/Cannot combine non-matching Genre instances/,
 	)
-	assert.throws(() => Genre.combine(), /Cannot combine non-matching Genre instances/)
+	assert.throws(( ) => Genre.combine( ), /Cannot combine non-matching Genre instances/)
 })
 
 test('allows explicit movie matching by title and release year', ( ) => {
@@ -324,7 +346,7 @@ test('allows explicit movie matching by title and release year', ( ) => {
 	assert.equal(Movie.matchesByMetadata(first, sameMovie), true)
 	assert.equal(Movie.matchesByMetadata(first, differentYear), false)
 	assert.equal(Movie.matchesByMetadata(identifiedMovie, conflictingId), false)
-	assert.equal(Movie.matchesByMetadata(first, {}), false)
+	assert.equal(Movie.matchesByMetadata(first, { }), false)
 })
 
 test('keeps relative image paths when image configuration is unavailable', ( ) => {
@@ -332,9 +354,9 @@ test('keeps relative image paths when image configuration is unavailable', ( ) =
 	const avatar = new Avatar({avatar: {file_path: '/avatar.png'}})
 
 	assert.equal(poster.basePath, '/poster.jpg')
-	assert.deepEqual(poster.sizes, [])
+	assert.deepEqual(poster.sizes, [ ])
 	assert.equal(avatar.basePath, '/avatar.png')
-	assert.deepEqual(avatar.sizes, [])
+	assert.deepEqual(avatar.sizes, [ ])
 })
 
 test('builds rating histograms from TMDB review results', ( ) => {
@@ -413,18 +435,20 @@ test('maps stored review fields from database records', ( ) => {
 	assert.equal(review.rating, 4)
 	assert.equal(review.author.username, 'Reviewer')
 	assert.equal(review.author.avatar.basePath, '/avatar.png')
-	assert.equal(review.creationDate.stamp.getTime(), createdAt.getTime())
-	assert.equal(review.revisionDate.stamp.getTime(), revisedAt.getTime())
+	assert.equal(review.creationDate.stamp.getTime( ), createdAt.getTime( ))
+	assert.equal(review.revisionDate.stamp.getTime( ), revisedAt.getTime( ))
 })
 
 test('maps database comments onto review wrappers', ( ) => {
 	const review = new Review({
 		review: {id: 'review-id', content: 'Review text', movie_id: 42},
-		comments: [{
-			_id: 'comment-id',
-			api_review_id: 'review-id',
-			content: 'Comment text',
-		}],
+		comments: [
+			{
+				_id: 'comment-id',
+				api_review_id: 'review-id',
+				content: 'Comment text',
+			},
+		],
 	})
 
 	assert.equal(review.comments.length, 1)
@@ -471,9 +495,9 @@ test('matches countries by compatible ISO codes and names', ( ) => {
 	assert.equal(Country.matches(unitedStates, sameCountry), true)
 	assert.equal(Country.matches(unitedStates, sameName), true)
 	assert.equal(Country.matches(unitedStates, canada), false)
-	assert.equal(Country.matches(unitedStates, {}), false)
-	assert.equal(Country.matches(new Country(), new Country()), false)
-	assert.equal(Country.matches(), false)
+	assert.equal(Country.matches(unitedStates, { }), false)
+	assert.equal(Country.matches(new Country( ), new Country( )), false)
+	assert.equal(Country.matches( ), false)
 })
 
 test('combines matching country data without modifying the inputs', ( ) => {
@@ -490,12 +514,16 @@ test('combines matching country data without modifying the inputs', ( ) => {
 	assert.equal(byCode.name, undefined)
 	assert.equal(byName.name, 'United States')
 	assert.throws(
-		() => Country.combine(byCode, new Country({
-			country: {iso_3166_1: 'CA', name: 'Canada'},
-		})),
+		( ) =>
+			Country.combine(
+				byCode,
+				new Country({
+					country: {iso_3166_1: 'CA', name: 'Canada'},
+				}),
+			),
 		/Cannot combine non-matching Country instances/,
 	)
-	assert.throws(() => Country.combine(), /Cannot combine non-matching Country instances/)
+	assert.throws(( ) => Country.combine( ), /Cannot combine non-matching Country instances/)
 })
 
 test('preserves intentional null country data when combining', ( ) => {

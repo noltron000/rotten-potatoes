@@ -7,9 +7,9 @@ import {mergeUndefined} from '../helpers/merge-undefined.mjs'
 
 class Image {
 	#config
-	constructor (data = { }, type = 'image') {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }, type = 'image') {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// Sometimes the image type might be something else,
 		// 	especially if it is an extended class / subclass.
 		// For example, an avatar extends an image.
@@ -23,8 +23,7 @@ class Image {
 		if (data.image instanceof Image && type === data.image.type) {
 			self = data.image
 			delete data.image
-		}
-		else {
+		} else {
 			self.type = type
 		}
 
@@ -36,7 +35,7 @@ class Image {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		// // Image Properties
 		// this.basePath ??= null
 		// this['iso639-1'] ??= null
@@ -48,12 +47,7 @@ class Image {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		image,
-		movie,
-	}) {
-
+	assignData({config, image, movie}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -61,7 +55,6 @@ class Image {
 
 		//+ ASSIGN IMAGE DATA +//
 		if (image != undefined) {
-
 			// Image properties.
 			if (image.height != undefined) {
 				this.originalHeight = image.height
@@ -86,24 +79,20 @@ class Image {
 						size: null,
 						urls: {main: this.basePath.replace(regex, 'https://')},
 					})
-				}
-				else if (this.#config != undefined) {
+				} else if (this.#config != undefined) {
 					this.sizes.push(
-						...this.#config
-						.images[`${this.type}Sizes`]
-						.map((imageSize) => {
-							let url = this.#config.images.baseURL.secure
-								?? this.#config.images.baseURL.default
+						...this.#config.images[`${this.type}Sizes`].map((imageSize) => {
+							let url =
+								this.#config.images.baseURL.secure ?? this.#config.images.baseURL.default
 							if (imageSize.facet === 'original') {
 								url += imageSize.facet
-							}
-							else {
+							} else {
 								url += imageSize.facet.slice(0, 1)
 								url += imageSize.size
 							}
 							url += this.basePath
 							return {...imageSize, urls: {main: url}}
-						})
+						}),
 					)
 				}
 			}
@@ -142,24 +131,24 @@ class Image {
 		this.assignDefaults( )
 	}
 
-	toJSON ( ) {
+	toJSON( ) {
 		const json = Object.assign({ }, this)
 		json.aspectRatio = this.aspectRatio
 		return json
 	}
 
-	get aspectRatio ( ) {
+	get aspectRatio( ) {
 		return this.originalWidth / this.originalHeight
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			[this.type]: this,
 			config: this.#config,
 		}
 	}
 
-	static matches (item01, item02) {
+	static matches(item01, item02) {
 		if (!(item01 instanceof Image && item02 instanceof Image)) {
 			return false
 		}
@@ -167,23 +156,20 @@ class Image {
 		return item01.basePath === item02.basePath
 	}
 
-	static combine (item01, item02) {
+	static combine(item01, item02) {
 		assertMatching(this, item01, item02)
 
-		const combined = mergeUndefined(new this(), item01, item02)
-		combined.ratings = item01.ratings !== undefined
-			? item01.ratings
-			: item02.ratings
+		const combined = mergeUndefined(new this( ), item01, item02)
+		combined.ratings = item01.ratings !== undefined ? item01.ratings : item02.ratings
 
 		combined.sizes = [...item01.sizes]
 		for (const size of item02.sizes) {
-			const existingSize = combined.sizes.find((candidate) => (
-				candidate.facet === size.facet && candidate.size === size.size
-			))
+			const existingSize = combined.sizes.find(
+				(candidate) => candidate.facet === size.facet && candidate.size === size.size,
+			)
 			if (existingSize === undefined) {
-				combined.sizes.push(mergeUndefined({}, size))
-			}
-			else {
+				combined.sizes.push(mergeUndefined({ }, size))
+			} else {
 				mergeUndefined(existingSize, size)
 			}
 		}
@@ -192,47 +178,39 @@ class Image {
 }
 
 class Backdrop extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'backdrop')
 	}
 }
 
 class Poster extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'poster')
 	}
 }
 
 class Avatar extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'avatar')
 	}
 }
 
 class Logo extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'logo')
 	}
 }
 
 class Still extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'still')
 	}
 }
 
 class Thumbnail extends Image {
-	constructor (data) {
+	constructor(data) {
 		super(data, 'thumbnail')
 	}
 }
 
-export {
-	Image,
-	Backdrop,
-	Poster,
-	Avatar,
-	Logo,
-	Still,
-	Thumbnail,
-}
+export {Image, Backdrop, Poster, Avatar, Logo, Still, Thumbnail}

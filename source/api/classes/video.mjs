@@ -8,9 +8,9 @@ import {mergeUndefined} from '../helpers/merge-undefined.mjs'
 
 class Video {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -27,7 +27,7 @@ class Video {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		this.ids ??= { }
 		// this.ids.api ??= null
 		this.urls ??= { }
@@ -44,11 +44,7 @@ class Video {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		video,
-	}) {
-
+	assignData({config, video}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -93,14 +89,14 @@ class Video {
 					this.urls.main = `https://www.youtube.com/watch?v=${this.key}`
 					this.urls.embed = `https://www.youtube.com/embed/${this.key}`
 
-					this.thumbnail = new Thumbnail({thumbnail: {
-						key: this.key,
-						width: 480,
-						height: 360,
-					}})
-				}
-
-				else if (this.site === 'Vimeo') {
+					this.thumbnail = new Thumbnail({
+						thumbnail: {
+							key: this.key,
+							width: 480,
+							height: 360,
+						},
+					})
+				} else if (this.site === 'Vimeo') {
 					this.urls.main = `https://vimeo.com/${this.key}`
 					this.urls.embed = this.urls.main
 				}
@@ -111,35 +107,35 @@ class Video {
 		this.assignDefaults( )
 	}
 
-	toJSON ( ) {
+	toJSON( ) {
 		return this
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			video: this,
 			config: this.#config,
 		}
 	}
 
-	static matches (item01, item02) {
+	static matches(item01, item02) {
 		if (!(item01 instanceof Video && item02 instanceof Video)) {
 			return false
 		}
 
-		return item01.ids.api != null
-			&& item01.ids.api !== ''
-			&& item01.ids.api === item02.ids.api
+		return (
+			item01.ids.api != null && item01.ids.api !== '' && item01.ids.api === item02.ids.api
+		)
 	}
 
-	static combine (item01, item02) {
+	static combine(item01, item02) {
 		assertMatching(Video, item01, item02)
 
-		const combined = mergeUndefined(new Video(), item01, item02)
+		const combined = mergeUndefined(new Video( ), item01, item02)
 		if (
-			item01.thumbnail instanceof Thumbnail
-			&& item02.thumbnail instanceof Thumbnail
-			&& Thumbnail.matches(item01.thumbnail, item02.thumbnail)
+			item01.thumbnail instanceof Thumbnail &&
+			item02.thumbnail instanceof Thumbnail &&
+			Thumbnail.matches(item01.thumbnail, item02.thumbnail)
 		) {
 			combined.thumbnail = Thumbnail.combine(item01.thumbnail, item02.thumbnail)
 		}

@@ -55,13 +55,7 @@ const controller = (app) => {
 	app.get('/reviews', async (req, res) => {
 		try {
 			// ℹ️ queries -> ?movieId &language &page
-			let {
-				fragment,
-				movieId: id,
-				language,
-				page,
-				source = 'api'
-			} = req.query
+			let {fragment, movieId: id, language, page, source = 'api'} = req.query
 
 			// refer to main page on an invalid id entry.
 			if (id == undefined) {
@@ -92,15 +86,16 @@ const controller = (app) => {
 				}
 
 				apiReviews = apiReviews.results.map((apiReview) => {
-					return eject(new Review({
-						config: apiConfig,
-						review: apiReview,
-					}))
+					return eject(
+						new Review({
+							config: apiConfig,
+							review: apiReview,
+						}),
+					)
 				})
 
 				reviews = apiReviews
-			}
-			else if (source === 'db') {
+			} else if (source === 'db') {
 				// 📥️ fetch info from the db.
 				let dbReviews = ReviewModel.find({api_movie_id: id})
 
@@ -113,24 +108,18 @@ const controller = (app) => {
 				})
 
 				reviews = dbReviews
-			}
-			else {
+			} else {
 				res.status(400).send({err: 'Review source must be "api" or "db"'})
 				return
 			}
 
 			// 📤️ send the data to the frontend.
 			if (fragment) {
-				res.render(
-					'partials/reviews-list',
-					{template: false, reviews}
-				)
-			}
-			else {
+				res.render('partials/reviews-list', {template: false, reviews})
+			} else {
 				res.json({reviews: reviews, pagination})
 			}
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -151,15 +140,16 @@ const controller = (app) => {
 			apiMovie = await apiMovie
 
 			// 📇 wrap the resposes into well-structured json.
-			apiMovie = eject(new Movie({
-				config: apiConfig,
-				movie: apiMovie,
-			}))
+			apiMovie = eject(
+				new Movie({
+					config: apiConfig,
+					movie: apiMovie,
+				}),
+			)
 
 			// 📤️ send the data to the frontend.
 			res.render('reviews-new', {movie: apiMovie})
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -177,22 +167,17 @@ const controller = (app) => {
 		const getReviewFromDb = async (id) => {
 			// A missing database review is a normal not-found result; the route
 			// turns null into an HTTP 404 response.
-			const review = await ReviewModel.findById(id).lean()
+			const review = await ReviewModel.findById(id).lean( )
 			if (!review) return null
 			const movieId = review.api_movie_id
 
 			// Load data for the config, the movie, and comments.
-			const [
-				apiMovie,
-				apiConfig,
-				dbComments,
-			] = await Promise.all([
+			const [apiMovie, apiConfig, dbComments] = await Promise.all([
 				moviedb.movieInfo({id: movieId}),
-				moviedb.configuration(),
+				moviedb.configuration( ),
 				// Load DB comments from their DB review ID.
-				CommentModel.find({db_review_id: id}).lean(),
+				CommentModel.find({db_review_id: id}).lean( ),
 			])
-
 
 			// Normalize DB movie/review payloads before passing them to the shared template.
 			const config = new Config({config: apiConfig})
@@ -220,15 +205,11 @@ const controller = (app) => {
 			const movieId = review.media_id
 
 			// Load data for the config, the movie, and comments.
-			const [
-				apiConfig,
-				apiMovie,
-				dbComments,
-			] = await Promise.all([
-				moviedb.configuration(),
+			const [apiConfig, apiMovie, dbComments] = await Promise.all([
+				moviedb.configuration( ),
 				moviedb.movieInfo({id: movieId}),
 				// Load DB comments from their API review ID.
-				CommentModel.find({api_review_id: id}).lean(),
+				CommentModel.find({api_review_id: id}).lean( ),
 			])
 
 			// Normalize TMDB movie/review payloads before passing them to the shared template.
@@ -272,8 +253,7 @@ const controller = (app) => {
 			}
 
 			res.render('reviews-show', reviewData)
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -296,7 +276,7 @@ const controller = (app) => {
 				return
 			}
 
-			let apiMovie = moviedb.movieInfo({id: dbReview.api_movie_id})  // ⚠️ KEY NAME MAY CHANGE IN DB
+			let apiMovie = moviedb.movieInfo({id: dbReview.api_movie_id}) // ⚠️ KEY NAME MAY CHANGE IN DB
 			apiMovie = await apiMovie
 
 			// 📇 wrap the resposes into well-structured json.
@@ -308,8 +288,7 @@ const controller = (app) => {
 				review: dbReview,
 				movie: apiMovie,
 			})
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -345,10 +324,12 @@ const controller = (app) => {
 				title,
 			}
 
-			dbReview = eject(new Review({
-				review: dbReview,
-				movie: apiMovie,
-			}))
+			dbReview = eject(
+				new Review({
+					review: dbReview,
+					movie: apiMovie,
+				}),
+			)
 			dbReview.api_movie_id = movieId
 			dbReview.author = {
 				username: authorName,
@@ -368,8 +349,7 @@ const controller = (app) => {
 
 			// 📤️ send the data to the frontend.
 			res.redirect(`${req.baseUrl}/reviews/${dbReview.ids.db}?source=db`)
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -383,7 +363,7 @@ const controller = (app) => {
 			// ℹ️ params -> :id
 			let {id} = req.params
 
-			const existingReview = await ReviewModel.findById(id).lean()
+			const existingReview = await ReviewModel.findById(id).lean( )
 			if (!existingReview) {
 				res.status(404).send({err: 'Review not found'})
 				return
@@ -402,7 +382,8 @@ const controller = (app) => {
 				api_movie_id: movieId,
 				author: {
 					avatar_path: authorAvatar || existingReview.author?.avatar_path,
-					username: authorName || existingReview.author?.username || existingReview.author?.name,
+					username:
+						authorName || existingReview.author?.username || existingReview.author?.name,
 				},
 				content,
 				//// created_at: Date.now( )
@@ -411,12 +392,15 @@ const controller = (app) => {
 				title,
 			}
 
-			dbReview = eject(new Review({
-				review: dbReview,
-				movie: apiMovie,
-			}))
+			dbReview = eject(
+				new Review({
+					review: dbReview,
+					movie: apiMovie,
+				}),
+			)
 			dbReview.author = {
-				username: authorName || existingReview.author?.username || existingReview.author?.name,
+				username:
+					authorName || existingReview.author?.username || existingReview.author?.name,
 				avatar_path: authorAvatar || existingReview.author?.avatar_path,
 			}
 			dbReview.created_at = existingReview.created_at
@@ -438,8 +422,7 @@ const controller = (app) => {
 
 			// 📤️ send the data to the frontend.
 			res.redirect(`${req.baseUrl}/reviews/${dbReview.ids.db}?source=db`)
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}
@@ -473,8 +456,7 @@ const controller = (app) => {
 
 			// 📤️ send the data to the frontend.
 			res.redirect(`${req.baseUrl}/movies/${movieId}`)
-		}
-		catch (err) {
+		} catch (err) {
 			console.error(err.message)
 			res.status(400).send({err})
 		}

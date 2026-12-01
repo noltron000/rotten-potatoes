@@ -22,41 +22,40 @@ import {engine as expressHbs} from 'express-handlebars'
 import methodOverride from 'method-override'
 
 // Initialize express app.
-const app = express()
+const app = express( )
 app.locals.devMode = process.env.NODE_ENV === 'development'
-const basePathValue = process.env.PUBLIC_BASE_PATH?.trim() ?? ''
+const basePathValue = process.env.PUBLIC_BASE_PATH?.trim( ) ?? ''
 const basePath = basePathValue.replace(/\/+$/, '')
 if (
-	(basePathValue && !basePath && basePathValue !== '/')
-	|| (basePath && (
-		!basePath.startsWith('/')
-		|| basePath.includes('//')
-		|| /[?#]/.test(basePath)
-	))
+	(basePathValue && !basePath && basePathValue !== '/') ||
+	(basePath &&
+		(!basePath.startsWith('/') || basePath.includes('//') || /[?#]/.test(basePath)))
 ) {
-	throw new Error('PUBLIC_BASE_PATH must be an absolute URL path, such as /rotten-potatoes')
+	throw new Error(
+		'PUBLIC_BASE_PATH must be an absolute URL path, such as /rotten-potatoes',
+	)
 }
 app.locals.basePath = basePath
 
-const router = express.Router()
+const router = express.Router( )
 
-const reloadClients = new Set()
+const reloadClients = new Set( )
 
 if (app.locals.devMode) {
 	router.get('/__dev/reload', (req, res) => {
 		res.setHeader('Content-Type', 'text/event-stream')
 		res.setHeader('Cache-Control', 'no-cache')
 		res.setHeader('Connection', 'keep-alive')
-		res.flushHeaders()
+		res.flushHeaders( )
 
 		reloadClients.add(res)
-		req.on('close', () => reloadClients.delete(res))
+		req.on('close', ( ) => reloadClients.delete(res))
 	})
 
 	let reloadTimer
-	const broadcastReload = () => {
+	const broadcastReload = ( ) => {
 		clearTimeout(reloadTimer)
-		reloadTimer = setTimeout(() => {
+		reloadTimer = setTimeout(( ) => {
 			for (const client of reloadClients) {
 				client.write('data: reload\n\n')
 			}
@@ -64,58 +63,63 @@ if (app.locals.devMode) {
 	}
 
 	for (const directory of ['source', 'views', 'public']) {
-		watchFileChanges(directory, {recursive: true}, () => broadcastReload())
+		watchFileChanges(directory, {recursive: true}, ( ) => broadcastReload( ))
 	}
 }
 
 // Set up handlebars
-app.engine('hbs', expressHbs({
-	'defaultLayout': 'main',
-	'extname': '.hbs',
-	'helpers': {
-		json: (context) => (JSON.stringify(context, null, '\t')),
-		equals: (context, value) => (context === value),
-		join: (string, value) => ([string, value].join('')),
-		url: (path) => (`${basePath}${path}`),
-		repeat: (from, to, block) => {
+app.engine(
+	'hbs',
+	expressHbs({
+		defaultLayout: 'main',
+		extname: '.hbs',
+		helpers: {
+			json: (context) => JSON.stringify(context, null, '\t'),
+			equals: (context, value) => context === value,
+			join: (string, value) => [string, value].join(''),
+			url: (path) => `${basePath}${path}`,
+			repeat: (from, to, block) => {
+				if (to === undefined) {
+					to = from
+					from = 0
+				}
 
-			if (to === undefined) {
-				to = from
-				from = 0
-			}
+				let accumulator = ''
+				let index = 0
+				let condition = ( ) => { }
+				let increment = ( ) => { }
 
-			let accumulator = ''
-			let index = 0
-			let condition = ( ) => { }
-			let increment = ( ) => { }
+				if (from <= to) {
+					index = from
+					condition = ( ) => index <= to
+					increment = ( ) => {
+						index += 1
+					}
+				} else if (from > to) {
+					index = from
+					condition = ( ) => index >= to
+					increment = ( ) => {
+						index -= 1
+					}
+				}
 
-			if (from <= to) {
-				index = from
-				condition = ( ) => (index <= to)
-				increment = ( ) => {index += 1}
-			}
+				for (index; condition( ); increment( )) {
+					block.data.index = index
+					block.data.first = index === 0
+					block.data.last = index === to - 1
+					accumulator += block.fn(index)
+				}
 
-			else if (from > to) {
-				index = from
-				condition = ( ) => (index >= to)
-				increment = ( ) => {index -= 1}
-			}
-
-			for (index; condition( ); increment( )) {
-				block.data.index = index
-				block.data.first = index === 0
-				block.data.last  = index === (to - 1)
-				accumulator += block.fn(index)
-			}
-
-			return accumulator
-		}
-	}
-}))
+				return accumulator
+			},
+		},
+	}),
+)
 
 app.set('view engine', 'hbs')
 
-const connectionString = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/rotten-potatoes'
+const connectionString =
+	process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/rotten-potatoes'
 const port = process.env.PORT ?? 3000
 
 // Serve static files from the public folder.
@@ -140,8 +144,7 @@ app.use(mountPath, router)
 const start = async ( ) => {
 	try {
 		await mongoose.connect(connectionString)
-	}
-	catch (err) {
+	} catch (err) {
 		console.error(`MongoDB connection failed: ${err.message}`)
 		process.exitCode = 1
 		return
@@ -150,8 +153,7 @@ const start = async ( ) => {
 	// LISTEN
 	app.listen(port, ( ) => {
 		console.info(
-			`App listening on port ${port}!`
-			+ `\nhttp://localhost:${port}${basePath}/`
+			`App listening on port ${port}!` + `\nhttp://localhost:${port}${basePath}/`,
 		)
 	})
 }

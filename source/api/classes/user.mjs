@@ -3,9 +3,9 @@ import {Config} from './config.mjs'
 
 class User {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -22,16 +22,12 @@ class User {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		this.ids ??= { }
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		user,
-	}) {
-
+	assignData({config, user}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -52,14 +48,14 @@ class User {
 					...this.#shared,
 					avatar: {file_path: user.avatar_path},
 				})
-			}
-			else if (user.avatar?.gravatar?.hash !== undefined) {
+			} else if (user.avatar?.gravatar?.hash !== undefined) {
 				this.avatar = new Avatar({
 					...this.#shared,
-					avatar: {file_path: `https://secure.gravatar.com/avatar/${user.avatar.gravatar.hash}`},
+					avatar: {
+						file_path: `https://secure.gravatar.com/avatar/${user.avatar.gravatar.hash}`,
+					},
 				})
-			}
-			else {
+			} else {
 				this.avatar = new Avatar({
 					...this.#shared,
 					avatar: {file_path: 'https://secure.gravatar.com/avatar/'},
@@ -71,7 +67,7 @@ class User {
 		this.assignDefaults( )
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			user: this,
 			config: this.#config,

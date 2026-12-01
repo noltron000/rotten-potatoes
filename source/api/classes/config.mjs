@@ -1,7 +1,7 @@
 class Config {
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -18,7 +18,7 @@ class Config {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		this.images ??= { }
 
 		this.images.baseURL ??= { }
@@ -35,7 +35,7 @@ class Config {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({config}) {
+	assignData({config}) {
 		if (config != undefined) {
 			this.images.baseURL.default = config.images.base_url
 			this.images.baseURL.secure = config.images.secure_base_url
@@ -48,23 +48,31 @@ class Config {
 				if (sizeStr === 'original') {
 					cleaned.facet = sizeStr
 					cleaned.size = null
-				}
-				else if (sizeStr[0] === 'w') {
+				} else if (sizeStr[0] === 'w') {
 					cleaned.facet = 'width'
 					cleaned.size = parseInt(sizeStr.slice(1))
-				}
-				else if (sizeStr[0] === 'h') {
+				} else if (sizeStr[0] === 'h') {
 					cleaned.facet = 'height'
 					cleaned.size = parseInt(sizeStr.slice(1))
 				}
 				return cleaned
 			}
 
-			this.images.backdropSizes = config.images.backdrop_sizes.map(size => cleanSize(size)).reverse( )
-			this.images.posterSizes =     config.images.poster_sizes.map(size => cleanSize(size)).reverse( )
-			this.images.avatarSizes =    config.images.profile_sizes.map(size => cleanSize(size)).reverse( )
-			this.images.logoSizes =         config.images.logo_sizes.map(size => cleanSize(size)).reverse( )
-			this.images.stillSizes =       config.images.still_sizes.map(size => cleanSize(size)).reverse( )
+			this.images.backdropSizes = config.images.backdrop_sizes
+				.map((size) => cleanSize(size))
+				.reverse( )
+			this.images.posterSizes = config.images.poster_sizes
+				.map((size) => cleanSize(size))
+				.reverse( )
+			this.images.avatarSizes = config.images.profile_sizes
+				.map((size) => cleanSize(size))
+				.reverse( )
+			this.images.logoSizes = config.images.logo_sizes
+				.map((size) => cleanSize(size))
+				.reverse( )
+			this.images.stillSizes = config.images.still_sizes
+				.map((size) => cleanSize(size))
+				.reverse( )
 
 			config.changeKeys && (this.changeKeys = config.changeKeys)
 		}
@@ -73,9 +81,9 @@ class Config {
 		this.assignDefaults( )
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
-			config: this
+			config: this,
 		}
 	}
 }

@@ -24,9 +24,9 @@ Types of Movie Data:
 
 class Movie {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -43,7 +43,7 @@ class Movie {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		// External identification.
 		this.ids ??= { }
 		// this.ids.api ??= undefined
@@ -91,22 +91,21 @@ class Movie {
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
+	assignData({
 		config,
 		movie,
 		backdrops,
 		collections,
 		companies,
 		countries, // not expected
-		genres,    // not expected
-		images,    // contains backdrops and posters
+		genres, // not expected
+		images, // contains backdrops and posters
 		languages, // not expected
 		posters,
 		releases,
 		reviews,
 		videos,
 	}) {
-
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -114,8 +113,6 @@ class Movie {
 
 		//+ ASSIGN MOVIE DATA +//
 		if (movie != undefined) {
-
-
 			// ⚠️ INPUT DIFFERENT THAN OTHER ROUTES!
 			/*
 			// Redeclare non-existant resources.
@@ -159,8 +156,7 @@ class Movie {
 			if (movie.original_title !== undefined) {
 				if (movie.original_title !== movie.title) {
 					this.originalTitle = movie.original_title
-				}
-				else {
+				} else {
 					this.originalTitle = null
 				}
 			}
@@ -204,35 +200,35 @@ class Movie {
 			if (movie.backdrop_path !== undefined) {
 				this.backdrops.setMain({
 					...this.#shared,
-					backdrop: {file_path: movie.backdrop_path}
+					backdrop: {file_path: movie.backdrop_path},
 				})
 			}
 
 			if (movie.belongs_to_collection != undefined) {
 				this.collections.setMain({
 					...this.#shared,
-					collection: movie.belongs_to_collection
+					collection: movie.belongs_to_collection,
 				})
 			}
 
 			if (movie.original_language !== undefined) {
 				this.languages.setMain({
 					...this.#shared,
-					language: {iso_639_1: movie.original_language}
+					language: {iso_639_1: movie.original_language},
 				})
 			}
 
 			if (movie.poster_path !== undefined) {
 				this.posters.setMain({
-				...this.#shared,
-				poster: {file_path: movie.poster_path}
-			})
+					...this.#shared,
+					poster: {file_path: movie.poster_path},
+				})
 			}
 
 			if (movie.release_date !== undefined) {
 				this.releases.setMain({
 					...this.#shared,
-					release: {release_date: movie.release_date}
+					release: {release_date: movie.release_date},
 				})
 			}
 
@@ -251,13 +247,13 @@ class Movie {
 
 			if (movie.production_companies != undefined) {
 				let movieCompanies = movie.production_companies
-				movieCompanies = movieCompanies.map((company) => ({...this.#shared, company,}))
+				movieCompanies = movieCompanies.map((company) => ({...this.#shared, company}))
 				this.productionCompanies.add(...movieCompanies)
 			}
 
 			if (movie.production_countries != undefined) {
 				let movieCountries = movie.production_countries
-				movieCountries = movieCountries.map((country) => ({...this.#shared, country, }))
+				movieCountries = movieCountries.map((country) => ({...this.#shared, country}))
 				this.productionCountries.add(...movieCountries)
 			}
 
@@ -292,7 +288,10 @@ class Movie {
 		//+ ASSIGN IMAGES +//
 		if (images != undefined) {
 			// Prepare items to be used in the class constructor.
-			let imageBackdrops = images.backdrops.map((backdrop) => ({...this.#shared, backdrop}))
+			let imageBackdrops = images.backdrops.map((backdrop) => ({
+				...this.#shared,
+				backdrop,
+			}))
 			let imagePosters = images.posters.map((poster) => ({...this.#shared, poster}))
 			this.backdrops.add(...imageBackdrops)
 			this.posters.add(...imagePosters)
@@ -308,16 +307,20 @@ class Movie {
 		//+ ASSIGN RELEASES ARRAY +//
 		if (releases != undefined) {
 			// Prepare items to be used in the class constructor.
-			releases = releases.results.map((isoGroup) => {
-				const iso_3166_1 = isoGroup.iso_3166_1
-				return isoGroup.release_dates.map((release) => ({...release, iso_3166_1}))
-			}).flat( ).map((release) => ({...this.#shared, release}))
+			releases = releases.results
+				.map((isoGroup) => {
+					const iso_3166_1 = isoGroup.iso_3166_1
+					return isoGroup.release_dates.map((release) => ({...release, iso_3166_1}))
+				})
+				.flat( )
+				.map((release) => ({...this.#shared, release}))
 			this.releases.add(...releases)
 
-			const certifiedRelease = releases
-				.map(({release}) => release)
-				.find((release) => release.iso_3166_1 === 'US' && release.certification)
-				?? releases.map(({release}) => release).find((release) => release.certification)
+			const certifiedRelease =
+				releases
+					.map(({release}) => release)
+					.find((release) => release.iso_3166_1 === 'US' && release.certification) ??
+				releases.map(({release}) => release).find((release) => release.certification)
 			if (certifiedRelease?.certification) {
 				this.certification = certifiedRelease.certification
 			}
@@ -345,18 +348,18 @@ class Movie {
 		this.assignDefaults( )
 	}
 
-	toJSON ( ) {
+	toJSON( ) {
 		return this
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			movie: this,
 			config: this.#config,
 		}
 	}
 
-	static matches (item01, item02) {
+	static matches(item01, item02) {
 		if (!(item01 instanceof Movie && item02 instanceof Movie)) {
 			return false
 		}
@@ -365,16 +368,17 @@ class Movie {
 			[item01.ids.api, item02.ids.api],
 			[item01.ids.imdb, item02.ids.imdb],
 		]
-		const knownIdentifiers = identifiers.filter(([id01, id02]) => (
-			id01 != null && id01 !== ''
-			&& id02 != null && id02 !== ''
-		))
+		const knownIdentifiers = identifiers.filter(
+			([id01, id02]) => id01 != null && id01 !== '' && id02 != null && id02 !== '',
+		)
 
-		return knownIdentifiers.length > 0
-			&& knownIdentifiers.every(([id01, id02]) => id01 === id02)
+		return (
+			knownIdentifiers.length > 0 &&
+			knownIdentifiers.every(([id01, id02]) => id01 === id02)
+		)
 	}
 
-	static matchesByMetadata (item01, item02) {
+	static matchesByMetadata(item01, item02) {
 		if (!(item01 instanceof Movie && item02 instanceof Movie)) {
 			return false
 		}
@@ -383,29 +387,32 @@ class Movie {
 			[item01.ids.api, item02.ids.api],
 			[item01.ids.imdb, item02.ids.imdb],
 		]
-		const hasConflictingIdentifiers = identifiers.some(([id01, id02]) => (
-			id01 != null && id01 !== ''
-			&& id02 != null && id02 !== ''
-			&& id01 !== id02
-		))
+		const hasConflictingIdentifiers = identifiers.some(
+			([id01, id02]) =>
+				id01 != null && id01 !== '' && id02 != null && id02 !== '' && id01 !== id02,
+		)
 		if (hasConflictingIdentifiers) {
 			return false
 		}
 
-		const title01 = item01.title?.trim().toLowerCase().replace(/\s+/g, ' ')
-		const title02 = item02.title?.trim().toLowerCase().replace(/\s+/g, ' ')
-		const year01 = item01.releases.main?.date?.stamp?.getUTCFullYear()
-		const year02 = item02.releases.main?.date?.stamp?.getUTCFullYear()
+		const title01 = item01.title?.trim( ).toLowerCase( ).replace(/\s+/g, ' ')
+		const title02 = item02.title?.trim( ).toLowerCase( ).replace(/\s+/g, ' ')
+		const year01 = item01.releases.main?.date?.stamp?.getUTCFullYear( )
+		const year02 = item02.releases.main?.date?.stamp?.getUTCFullYear( )
 
-		return title01 !== undefined && title01 !== ''
-			&& title01 === title02
-			&& year01 !== undefined && year01 === year02
+		return (
+			title01 !== undefined &&
+			title01 !== '' &&
+			title01 === title02 &&
+			year01 !== undefined &&
+			year01 === year02
+		)
 	}
 
-	static combine (item01, item02) {
+	static combine(item01, item02) {
 		assertMatching(Movie, item01, item02)
 
-		const combined = mergeUndefined(new Movie(), item01, item02)
+		const combined = mergeUndefined(new Movie( ), item01, item02)
 		combined.backdrops = List.combine(Backdrop, item01.backdrops, item02.backdrops)
 		combined.languages = List.combine(Language, item01.languages, item02.languages)
 		combined.posters = List.combine(Poster, item01.posters, item02.posters)
@@ -416,13 +423,19 @@ class Movie {
 			item01.productionCountries,
 			item02.productionCountries,
 		)
-		combined.collections = List.combine(Collection, item01.collections, item02.collections)
-		combined.productionCompanies = List.combine(Company, item01.productionCompanies, item02.productionCompanies)
+		combined.collections = List.combine(
+			Collection,
+			item01.collections,
+			item02.collections,
+		)
+		combined.productionCompanies = List.combine(
+			Company,
+			item01.productionCompanies,
+			item02.productionCompanies,
+		)
 		combined.reviews = List.combine(Review, item01.reviews, item02.reviews)
 		combined.videos = List.combine(Video, item01.videos, item02.videos)
-		combined.ratings = item01.ratings !== undefined
-			? item01.ratings
-			: item02.ratings
+		combined.ratings = item01.ratings !== undefined ? item01.ratings : item02.ratings
 		return combined
 	}
 }

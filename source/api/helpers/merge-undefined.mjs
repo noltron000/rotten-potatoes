@@ -15,11 +15,8 @@ const mergeUndefined = (target, ...sources) => {
 
 		for (const [key, value] of Object.entries(source)) {
 			if (target[key] === undefined) {
-				target[key] = isPlainObject(value)
-					? mergeUndefined({}, value)
-					: value
-			}
-			else if (isPlainObject(target[key]) && isPlainObject(value)) {
+				target[key] = isPlainObject(value) ? mergeUndefined({ }, value) : value
+			} else if (isPlainObject(target[key]) && isPlainObject(value)) {
 				mergeUndefined(target[key], value)
 			}
 		}

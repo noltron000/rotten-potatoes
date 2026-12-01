@@ -6,9 +6,9 @@ import {mergeUndefined} from '../helpers/merge-undefined.mjs'
 
 class Language {
 	#config
-	constructor (data = { }) {
-		let self = this  // allow forgetting of "this"
-		data = {...data}  // dont mutate input data
+	constructor(data = { }) {
+		let self = this // allow forgetting of "this"
+		data = {...data} // dont mutate input data
 		// If the data already has an instance of this class,
 		// 	then there is no point in creating a new instance.
 		// We can replace "self" instance, thus forgetting it.
@@ -25,17 +25,13 @@ class Language {
 	}
 
 	/* STEP 1: INITIALIZE CLASS STRUCTURE */
-	assignDefaults ( ) {
+	assignDefaults( ) {
 		// this['iso639-1'] ??= null
 		// this.name ??= null
 	}
 
 	/* STEP 2: CLEAN INPUT DATA */
-	assignData ({
-		config,
-		language,
-	}) {
-
+	assignData({config, language}) {
 		//+ FIRST, PREPARE THE CONFIG +//
 		if (config != undefined) {
 			this.#config = new Config({...this.#shared, config})
@@ -55,30 +51,29 @@ class Language {
 		this.assignDefaults( )
 	}
 
-	toJSON ( ) {
+	toJSON( ) {
 		return this
 	}
 
-	get #shared ( ) {
+	get #shared( ) {
 		return {
 			language: this,
 			config: this.#config,
 		}
 	}
 
-	static matches (item01, item02) {
+	static matches(item01, item02) {
 		if (!(item01 instanceof Language && item02 instanceof Language)) {
 			return false
 		}
 
-		return item01['iso639-1'] !== undefined
-			&& item01['iso639-1'] === item02['iso639-1']
+		return item01['iso639-1'] !== undefined && item01['iso639-1'] === item02['iso639-1']
 	}
 
-	static combine (item01, item02) {
+	static combine(item01, item02) {
 		assertMatching(Language, item01, item02)
 
-		return mergeUndefined(new Language(), item01, item02)
+		return mergeUndefined(new Language( ), item01, item02)
 	}
 }
 
